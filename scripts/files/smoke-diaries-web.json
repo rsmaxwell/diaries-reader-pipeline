@@ -1,0 +1,33 @@
+{
+  "http": {
+    "host": "0.0.0.0",
+    "port": 8082,
+    "basePath": "/",
+    "publicBaseUrl": "http://diaries-web-smoke-app:8082"
+  },
+  "mqtt": {
+    "host": "diaries-web-smoke-mqtt",
+    "port": 1883,
+    "clientId": "diaries-web-pipeline-smoke",
+    "topicPrefix": "diaries",
+    "keepAliveSeconds": 10,
+    "connectTimeoutSeconds": 5,
+    "reconnectDelaySeconds": 1,
+    "cleanStart": true
+  },
+  "projection": {
+    "initialReplayQuietPeriodMillis": 500,
+    "initialReplayTimeoutSeconds": 10
+  },
+  "content": {
+    "responderBaseUrl": "http://diaries-responder:8081",
+    "publicResponderBaseUrl": "http://diaries-responder:8081",
+    "diariesPath": "diaries"
+  },
+  "site": {
+    "title": "Diaries pipeline smoke test",
+    "description": "Disposable pipeline verification",
+    "defaultLocale": "en-GB",
+    "zoneId": "Europe/London"
+  }
+}

@@ -1,0 +1,138 @@
+pipeline {
+  agent {
+    kubernetes {
+      yamlFile 'KubernetesPod.yaml'
+    }
+  }
+
+  options {
+    disableConcurrentBuilds()
+    timestamps()
+  }
+
+  environment {
+    FAMILY = 'linux'
+    ARCHITECTURE = 'amd64'
+  }
+
+  stages {
+
+    stage('prepare') {
+      steps {
+        container('tools') {
+          dir('project') {
+            echo "prepare the application (FAMILY=${env.FAMILY}, ARCH=${env.ARCHITECTURE})"
+            checkout([
+              $class: 'GitSCM',
+              branches: [[name: '*/main']],
+              userRemoteConfigs: [[url: 'https://github.com/rsmaxwell/diaries.git']],
+              extensions: [
+                [$class: 'SubmoduleOption',
+                  disableSubmodules: false,
+                  recursiveSubmodules: true,
+                  parentCredentials: true,
+                  reference: '',
+                  trackingSubmodules: false
+                ]
+              ]
+            ])
+            sh('./scripts/prepare.sh')
+          }
+        }
+      }
+    }
+
+    stage('verify') {
+      environment {
+        GRADLE_USER_HOME = '/home/gradle/.gradle'
+        DOCKER_HOST = 'tcp://127.0.0.1:2375'
+        TESTCONTAINERS_HOST_OVERRIDE = '127.0.0.1'
+      }
+      steps {
+        container('docker') {
+          echo 'verify the disposable Docker service used by Testcontainers'
+          sh('docker info')
+        }
+        container('gradle') {
+          dir('project') {
+            echo 'test diaries-web and create its versioned fat JAR from the Gradle root'
+            sh('''#!/bin/sh
+              set -eu
+              . ./build/buildinfo
+
+              export BUILD_TIMESTAMP="$(date '+%Y-%m-%d %H:%M:%S')"
+              export GIT_COMMIT="$(git -C diaries-web rev-parse HEAD)"
+              export GIT_BRANCH="$(git -C diaries-web rev-parse --abbrev-ref HEAD)"
+              export GIT_URL="$(git -C diaries-web config --get remote.origin.url)"
+
+              ./gradlew \
+                :diaries-web:clean \
+                :diaries-web:check \
+                :diaries-web:shadowJar \
+                --no-daemon \
+                --stacktrace \
+                -PprojectVersion="${VERSION}"
+            ''')
+          }
+        }
+      }
+      post {
+        always {
+          junit(
+            allowEmptyResults: true,
+            testResults: 'project/diaries-web/build/test-results/test/*.xml'
+          )
+          archiveArtifacts(
+            allowEmptyArchive: true,
+            artifacts: 'project/diaries-web/build/reports/**'
+          )
+        }
+        success {
+          archiveArtifacts(
+            artifacts: 'project/diaries-web/build/libs/diaries-web-*-fat.jar',
+            fingerprint: true
+          )
+        }
+      }
+    }
+
+    stage('container smoke') {
+      steps {
+        container('docker') {
+          echo 'build and smoke-test the non-root runtime image before publication'
+          sh('sh ./scripts/smoke.sh')
+        }
+      }
+    }
+
+    stage('image') {
+      environment {
+        IMAGE_REGISTRY = 'docker.io'
+        IMAGE_NAMESPACE = 'rsmaxwell'
+        IMAGE_NAME = 'diaries-web'
+      }
+      steps {
+        container('buildkitd') {
+          withCredentials([
+            usernamePassword(
+              credentialsId: 'docker-registry-creds',
+              usernameVariable: 'DOCKER_USERNAME',
+              passwordVariable: 'DOCKER_PASSWORD'
+            )
+          ]) {
+            echo 'package the tested fat JAR and publish the Diaries web image'
+            sh('sh ./scripts/image.sh')
+          }
+        }
+      }
+      post {
+        success {
+          archiveArtifacts(
+            artifacts: 'project/diaries-web/build/imageinfo',
+            fingerprint: true
+          )
+        }
+      }
+    }
+  }
+}

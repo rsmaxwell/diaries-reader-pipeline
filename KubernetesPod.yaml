@@ -1,0 +1,89 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: diaries-web-pipeline
+spec:
+  containers:
+
+  - name: tools
+    image: rsmaxwell/tools:latest
+    command:
+    - cat
+    tty: true
+
+  - name: gradle
+    image: rsmaxwell/gradle:latest
+    command:
+    - cat
+    tty: true
+    env:
+    - name: DOCKER_HOST
+      value: tcp://127.0.0.1:2375
+    - name: TESTCONTAINERS_HOST_OVERRIDE
+      value: 127.0.0.1
+    volumeMounts:
+    - mountPath: /home/gradle
+      name: gradle-data
+
+  # The web integration test starts a disposable Mosquitto container through
+  # Testcontainers. The daemon is private to this short-lived Jenkins pod.
+  - name: docker
+    image: docker:27-dind
+    env:
+    - name: DOCKER_TLS_CERTDIR
+      value: ""
+    readinessProbe:
+      exec:
+        command:
+        - docker
+        - info
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      timeoutSeconds: 3
+      failureThreshold: 12
+    securityContext:
+      privileged: true
+    volumeMounts:
+    - mountPath: /var/lib/docker
+      name: docker-data
+
+  - name: buildkitd
+    image: moby/buildkit:master-rootless
+    args:
+    - --oci-worker-no-process-sandbox
+    readinessProbe:
+      exec:
+        command:
+        - buildctl
+        - debug
+        - workers
+      initialDelaySeconds: 5
+      periodSeconds: 30
+    livenessProbe:
+      exec:
+        command:
+        - buildctl
+        - debug
+        - workers
+      initialDelaySeconds: 5
+      periodSeconds: 30
+    securityContext:
+      seccompProfile:
+        type: Unconfined
+      appArmorProfile:
+        type: Unconfined
+      runAsUser: 1000
+      runAsGroup: 1000
+    volumeMounts:
+    - mountPath: /home/user/.local/share/buildkit
+      name: buildkitd
+
+  volumes:
+  - name: gradle-data
+    persistentVolumeClaim:
+      claimName: gradle-pvc
+  - name: docker-data
+    emptyDir: {}
+  - name: buildkitd
+    emptyDir: {}
