@@ -1,5 +1,5 @@
 **
-!diaries-web/
-!diaries-web/build/
-!diaries-web/build/libs/
-!diaries-web/build/libs/diaries-web-*-fat.jar
+!diaries-reader/
+!diaries-reader/build/
+!diaries-reader/build/libs/
+!diaries-reader/build/libs/diaries-reader-*-fat.jar
