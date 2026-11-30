@@ -19,7 +19,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) \
     || die "Could not determine the script directory."
 PIPELINE_DIR=$(dirname -- "${SCRIPT_DIR}")
 SOURCE_DIR=${SOURCE_DIR:-"${PIPELINE_DIR}/project"}
-WEB_BUILD_DIR="${SOURCE_DIR}/diaries-web/build"
+WEB_BUILD_DIR="${SOURCE_DIR}/diaries-reader/build"
 BUILD_INFO_FILE="${SOURCE_DIR}/build/buildinfo"
 IMAGE_INFO_FILE="${WEB_BUILD_DIR}/imageinfo"
 DOCKERFILE_DIR="${SCRIPT_DIR}/files"
@@ -52,7 +52,7 @@ done
 [ -f "${DOCKERFILE_DIR}/Dockerfile" ] \
     || die "Pipeline Dockerfile not found: ${DOCKERFILE_DIR}/Dockerfile"
 
-set -- "${WEB_BUILD_DIR}"/libs/diaries-web-*-fat.jar
+set -- "${WEB_BUILD_DIR}"/libs/diaries-reader-*-fat.jar
 [ "$#" -eq 1 ] && [ -f "$1" ] \
     || die "Expected exactly one Diaries web fat JAR under ${WEB_BUILD_DIR}/libs."
 
@@ -81,8 +81,8 @@ if [ -n "${EXTRA_TAG}" ]; then
     NAMES="${NAMES},${IMAGE_REPO}:${EXTRA_TAG}"
 fi
 
-WEB_GIT_COMMIT=$(git -C "${SOURCE_DIR}/diaries-web" rev-parse HEAD)
-WEB_GIT_URL=$(git -C "${SOURCE_DIR}/diaries-web" config --get remote.origin.url || true)
+WEB_GIT_COMMIT=$(git -C "${SOURCE_DIR}/diaries-reader" rev-parse HEAD)
+WEB_GIT_URL=$(git -C "${SOURCE_DIR}/diaries-reader" config --get remote.origin.url || true)
 BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 log "SOURCE_DIR=${SOURCE_DIR}"

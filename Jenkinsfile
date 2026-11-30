@@ -55,20 +55,20 @@ pipeline {
         }
         container('gradle') {
           dir('project') {
-            echo 'test diaries-web and create its versioned fat JAR from the Gradle root'
+            echo 'test diaries-reader and create its versioned fat JAR from the Gradle root'
             sh('''#!/bin/sh
               set -eu
               . ./build/buildinfo
 
               export BUILD_TIMESTAMP="$(date '+%Y-%m-%d %H:%M:%S')"
-              export GIT_COMMIT="$(git -C diaries-web rev-parse HEAD)"
-              export GIT_BRANCH="$(git -C diaries-web rev-parse --abbrev-ref HEAD)"
-              export GIT_URL="$(git -C diaries-web config --get remote.origin.url)"
+              export GIT_COMMIT="$(git -C diaries-reader rev-parse HEAD)"
+              export GIT_BRANCH="$(git -C diaries-reader rev-parse --abbrev-ref HEAD)"
+              export GIT_URL="$(git -C diaries-reader config --get remote.origin.url)"
 
               ./gradlew \
-                :diaries-web:clean \
-                :diaries-web:check \
-                :diaries-web:shadowJar \
+                :diaries-reader:clean \
+                :diaries-reader:check \
+                :diaries-reader:shadowJar \
                 --no-daemon \
                 --stacktrace \
                 -PprojectVersion="${VERSION}"
@@ -80,16 +80,16 @@ pipeline {
         always {
           junit(
             allowEmptyResults: true,
-            testResults: 'project/diaries-web/build/test-results/test/*.xml'
+            testResults: 'project/diaries-reader/build/test-results/test/*.xml'
           )
           archiveArtifacts(
             allowEmptyArchive: true,
-            artifacts: 'project/diaries-web/build/reports/**'
+            artifacts: 'project/diaries-reader/build/reports/**'
           )
         }
         success {
           archiveArtifacts(
-            artifacts: 'project/diaries-web/build/libs/diaries-web-*-fat.jar',
+            artifacts: 'project/diaries-reader/build/libs/diaries-reader-*-fat.jar',
             fingerprint: true
           )
         }
@@ -128,7 +128,7 @@ pipeline {
       post {
         success {
           archiveArtifacts(
-            artifacts: 'project/diaries-web/build/imageinfo',
+            artifacts: 'project/diaries-reader/build/imageinfo',
             fingerprint: true
           )
         }

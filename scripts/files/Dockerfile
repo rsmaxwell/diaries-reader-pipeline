@@ -19,7 +19,7 @@ RUN addgroup -S diaries \
     && mkdir -p /config \
     && chown diaries:diaries /config
 
-COPY diaries-web/build/libs/diaries-web-*-fat.jar /opt/diaries-web/diaries-web.jar
+COPY diaries-reader/build/libs/diaries-reader-*-fat.jar /opt/diaries-web/diaries-web.jar
 
 USER diaries
 EXPOSE 8082
