@@ -1,4 +1,4 @@
-# diaries-web-pipeline
+# diaries-reader-pipeline
 
 This repository contains the Jenkins pipeline which verifies and publishes the
 production image for `rsmaxwell/diaries-reader`.
