@@ -109,7 +109,7 @@ pipeline {
       environment {
         IMAGE_REGISTRY = 'docker.io'
         IMAGE_NAMESPACE = 'rsmaxwell'
-        IMAGE_NAME = 'diaries-web'
+        IMAGE_NAME = 'diaries-reader'
       }
       steps {
         container('buildkitd') {
@@ -120,7 +120,7 @@ pipeline {
               passwordVariable: 'DOCKER_PASSWORD'
             )
           ]) {
-            echo 'package the tested fat JAR and publish the Diaries web image'
+            echo 'package the tested fat JAR and publish the Diaries Reader image'
             sh('sh ./scripts/image.sh')
           }
         }

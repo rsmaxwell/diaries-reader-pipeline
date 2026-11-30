@@ -1,7 +1,7 @@
 # diaries-web-pipeline
 
 This repository contains the Jenkins pipeline which verifies and publishes the
-production image for `rsmaxwell/diaries-web`.
+production image for `rsmaxwell/diaries-reader`.
 
 `diaries-web` is the server-side, read-only HTTP projection of the canonical
 Diaries retained MQTT model. This pipeline does not build a replacement for the
@@ -81,7 +81,7 @@ Gradle project.
 The default repository is:
 
 ```text
-docker.io/rsmaxwell/diaries-web
+docker.io/rsmaxwell/diaries-reader
 ```
 
 Every image receives the immutable prepared version tag. It also receives one
@@ -114,7 +114,7 @@ Docker configuration or copied into the image.
 
 - versioned `diaries-web-*-fat.jar` with build/source metadata;
 - JUnit and JaCoCo reports;
-- `docker.io/rsmaxwell/diaries-web:<version>`;
+- `docker.io/rsmaxwell/diaries-reader:<version>`;
 - the matching `latest`, `integration` or `snapshot` convenience tag;
 - archived `imageinfo` publication metadata.
 
