@@ -44,7 +44,7 @@ pipeline {
 
     stage('verify') {
       environment {
-        GRADLE_USER_HOME = '/home/gradle/.gradle'
+        GRADLE_USER_HOME = '/home/gradle/.gradle-reader'
         DOCKER_HOST = 'tcp://127.0.0.1:2375'
         TESTCONTAINERS_HOST_OVERRIDE = '127.0.0.1'
       }
@@ -58,6 +58,16 @@ pipeline {
             echo 'test diaries-reader and create its versioned fat JAR from the Gradle root'
             sh('''#!/bin/sh
               set -eu
+              # Each multibranch job has its own cache. Jenkins serialises builds
+              # of the same branch through disableConcurrentBuilds().
+              if [ "${BRANCH_NAME:-main}" != main ]; then
+                branch_key=$(printf '%s' "$BRANCH_NAME" | sha256sum | cut -d ' ' -f 1)
+                branch_home="${GRADLE_USER_HOME}/branches/${branch_key}"
+                install -d -m 0700 "${GRADLE_USER_HOME}/branches" "$branch_home"
+                install -m 0600 "${GRADLE_USER_HOME}/gradle.properties" "$branch_home/gradle.properties"
+                export GRADLE_USER_HOME="$branch_home"
+              fi
+              printf 'Effective GRADLE_USER_HOME=%s\n' "$GRADLE_USER_HOME"
               . ./build/buildinfo
 
               export BUILD_TIMESTAMP="$(date '+%Y-%m-%d %H:%M:%S')"

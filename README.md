@@ -121,3 +121,13 @@ Docker configuration or copied into the image.
 Deployment remains additive and side-by-side with `diaries-editor` and
 `diaries-responder`. Rolling back this image must not redirect or remove the
 editor or alter responder/database/MQTT state.
+
+## Gradle cache isolation (0063-DEF)
+
+The `verify` stage uses `/home/gradle/.gradle-reader` on the existing
+`gradle-pvc`. The builder provisioning script installs the managed
+`gradle.properties` here with mode `0600` and UID/GID `1000:1000`. Main-branch
+builds use that home directly; other Jenkins multibranch jobs use a stable
+SHA-256 branch-key subdirectory and copy the same managed properties there.
+`disableConcurrentBuilds()` prevents two builds of the same branch from
+sharing a writable Gradle journal. The Responder uses a different home.
