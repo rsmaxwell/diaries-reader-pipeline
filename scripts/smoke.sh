@@ -16,7 +16,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) \
 PIPELINE_DIR=$(dirname -- "${SCRIPT_DIR}")
 SOURCE_DIR=${SOURCE_DIR:-"${PIPELINE_DIR}/project"}
 DOCKERFILE="${SCRIPT_DIR}/files/Dockerfile"
-WEB_CONFIG="${SCRIPT_DIR}/files/smoke-diaries-web.json"
+WEB_CONFIG="${SCRIPT_DIR}/files/smoke-diaries-reader.json"
 MQTT_CONFIG="${SCRIPT_DIR}/files/smoke-mosquitto.conf"
 
 BUILD_NUMBER=${BUILD_NUMBER:-local}
@@ -25,10 +25,10 @@ case "${BUILD_NUMBER}" in
 esac
 
 SUFFIX="${BUILD_NUMBER}"
-IMAGE="diaries-web-pipeline-smoke:${SUFFIX}"
-NETWORK="diaries-web-smoke-${SUFFIX}"
-BROKER="diaries-web-smoke-mqtt-${SUFFIX}"
-WEB="diaries-web-smoke-app-${SUFFIX}"
+IMAGE="diaries-reader-pipeline-smoke:${SUFFIX}"
+NETWORK="diaries-reader-smoke-${SUFFIX}"
+BROKER="diaries-reader-smoke-mqtt-${SUFFIX}"
+WEB="diaries-reader-smoke-app-${SUFFIX}"
 
 for file in "${DOCKERFILE}" "${WEB_CONFIG}" "${MQTT_CONFIG}"; do
     [ -f "${file}" ] || die "Required smoke-test file not found: ${file}"
@@ -53,7 +53,7 @@ docker network create "${NETWORK}" >/dev/null
 docker create \
     --name "${BROKER}" \
     --network "${NETWORK}" \
-    --network-alias diaries-web-smoke-mqtt \
+    --network-alias diaries-reader-smoke-mqtt \
     eclipse-mosquitto:2.0.22 >/dev/null
 docker cp "${MQTT_CONFIG}" "${BROKER}:/mosquitto/config/mosquitto.conf"
 docker start "${BROKER}" >/dev/null
@@ -74,10 +74,10 @@ done
 docker create \
     --name "${WEB}" \
     --network "${NETWORK}" \
-    --env DIARIES_WEB_MQTT_USERNAME=smoke-reader \
-    --env DIARIES_WEB_MQTT_PASSWORD=smoke-password \
+    --env DIARIES_READER_MQTT_USERNAME=smoke-reader \
+    --env DIARIES_READER_MQTT_PASSWORD=smoke-password \
     "${IMAGE}" >/dev/null
-docker cp "${WEB_CONFIG}" "${WEB}:/config/diaries-web.json"
+docker cp "${WEB_CONFIG}" "${WEB}:/config/diaries-reader.json"
 docker start "${WEB}" >/dev/null
 
 attempt=0

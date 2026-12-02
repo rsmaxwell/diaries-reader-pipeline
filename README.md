@@ -3,20 +3,20 @@
 This repository contains the Jenkins pipeline which verifies and publishes the
 production image for `rsmaxwell/diaries-reader`.
 
-`diaries-web` is the server-side, read-only HTTP projection of the canonical
+`diaries-reader` is the server-side, read-only HTTP projection of the canonical
 Diaries retained MQTT model. This pipeline does not build a replacement for the
-existing Angular `diaries-client`; that application remains the editor, and
+existing Angular `diaries-editor`; that application remains the editor, and
 `diaries-responder` remains responsible for validation, persistence, MQTT RPC,
 locking and canonical retained publication.
 
 ## Source and build boundary
 
 The pipeline checks out `https://github.com/rsmaxwell/diaries.git` with its Git
-submodules recursively. This is required because `diaries-web` is both a Git
-submodule and the `:diaries-web` child of the parent Gradle build. The wrapper,
+submodules recursively. This is required because `diaries-reader` is both a Git
+submodule and the `:diaries-reader` child of the parent Gradle build. The wrapper,
 settings and version catalog come from the `diaries` parent repository.
 
-The pipeline never creates a nested Gradle root inside `diaries-web`.
+The pipeline never creates a nested Gradle root inside `diaries-reader`.
 
 ## Files
 
@@ -42,9 +42,9 @@ whether the build is a release, integration build or local snapshot.
 Runs these qualified tasks from the parent Gradle root:
 
 ```text
-:diaries-web:clean
-:diaries-web:check
-:diaries-web:shadowJar
+:diaries-reader:clean
+:diaries-reader:check
+:diaries-reader:shadowJar
 ```
 
 The prepared version is supplied as `-PprojectVersion`. JUnit XML, coverage and
@@ -72,7 +72,7 @@ version/source labels, and publishes it to Docker Hub. The Docker build context
 is the checked-out `diaries` parent, which is necessary for a Gradle subproject;
 only the fat JAR is admitted by the pipeline Docker ignore file.
 
-This component has no Maven/Archiva deploy stage because `diaries-web` is
+This component has no Maven/Archiva deploy stage because `diaries-reader` is
 delivered as a runnable container rather than as a library consumed by another
 Gradle project.
 
@@ -93,8 +93,8 @@ convenience tag based on the prepared repository:
 | Jenkins integration build | `1.2.4-build-123` | `integration` |
 | ad-hoc snapshot | `1.2.4-SNAPSHOT` | `snapshot` |
 
-The pipeline writes and archives `diaries-web/build/imageinfo`, including the
-published image reference and exact `diaries-web` source commit.
+The pipeline writes and archives `diaries-reader/build/imageinfo`, including the
+published image reference and exact `diaries-reader` source commit.
 
 ## Jenkins requirements
 
@@ -112,12 +112,12 @@ Docker configuration or copied into the image.
 
 ## Output
 
-- versioned `diaries-web-*-fat.jar` with build/source metadata;
+- versioned `diaries-reader-*-fat.jar` with build/source metadata;
 - JUnit and JaCoCo reports;
 - `docker.io/rsmaxwell/diaries-reader:<version>`;
 - the matching `latest`, `integration` or `snapshot` convenience tag;
 - archived `imageinfo` publication metadata.
 
-Deployment remains additive and side-by-side with `diaries-client` and
+Deployment remains additive and side-by-side with `diaries-editor` and
 `diaries-responder`. Rolling back this image must not redirect or remove the
 editor or alter responder/database/MQTT state.

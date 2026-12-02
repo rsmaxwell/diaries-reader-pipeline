@@ -92,7 +92,7 @@ log "REPOSITORY=${REPOSITORY}"
 log "IMAGE_REPO=${IMAGE_REPO}"
 log "NAMES=${NAMES}"
 
-DOCKER_CONFIG=$(mktemp -d "${TMPDIR:-/tmp}/diaries-web-docker-config.XXXXXX") \
+DOCKER_CONFIG=$(mktemp -d "${TMPDIR:-/tmp}/diaries-reader-docker-config.XXXXXX") \
     || die "Could not create a temporary Docker configuration directory."
 export DOCKER_CONFIG
 

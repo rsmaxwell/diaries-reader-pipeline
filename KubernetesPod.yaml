@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: Pod
 metadata:
-  name: diaries-web-pipeline
+  name: diaries-reader-pipeline
 spec:
   containers:
 
