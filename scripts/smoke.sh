@@ -71,6 +71,15 @@ until docker exec "${BROKER}" mosquitto_pub \
     sleep 1
 done
 
+log "Publish retained manifest for empty smoke-test projection."
+docker exec "${BROKER}" mosquitto_pub \
+    --host 127.0.0.1 \
+    --topic diaries/manifest \
+    --qos 1 \
+    --retain \
+    --message '{"schemaVersion":1,"counts":{"diaries":0,"pages":0,"fragments":0,"marquees":0,"images":0}}' \
+    || die "Could not publish the retained projection manifest."
+
 docker create \
     --name "${WEB}" \
     --network "${NETWORK}" \
